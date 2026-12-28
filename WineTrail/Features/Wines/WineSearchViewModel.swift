@@ -30,6 +30,32 @@ final class WineSearchViewModel {
         self.wineService = wineService
     }
 
+    /// Identifies wines from a label photo via the backend photo search and shows them as the
+    /// results, like a text search. Returns `true` on a successful call (even with zero
+    /// results) and `false` on failure, so the caller can fall back to on-device reading.
+    /// - Parameter imageData: JPEG data, already compressed by the caller.
+    func identifyFromPhoto(imageData: Data) async -> Bool {
+        // Clearing the query cancels a pending text search and empties the results.
+        query = ""
+        searchTask?.cancel()
+        lastSearchedQuery = nil
+
+        isSearching = true
+        results = []
+
+        do {
+            let locale = Locale.current.language.languageCode?.identifier ?? "en"
+            results = try await wineService.identifyFromPhoto(imageData: imageData, locale: locale)
+            hasSearched = true
+            isSearching = false
+            return true
+        } catch {
+            Log.error("Wine photo identification failed", error: error)
+            isSearching = false
+            return false
+        }
+    }
+
     /// Schedules a debounced search. Each keystroke cancels the pending task.
     private func scheduleSearch() {
         let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
