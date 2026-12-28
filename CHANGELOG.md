@@ -4,7 +4,7 @@ All notable changes to WineTrail. Versions follow the app's marketing version
 (`MARKETING_VERSION`), and dates are when that version was set in the project.
 
 
-## [Unreleased]
+## [1.5.0] - 2026-12-28
 
 - New Cellar tab for the bottles you own: add a wine with vintage, number of bottles, price, drink window, storage location and notes, then search it, filter by color or Ready to Drink, and edit it
 - Swipe a cellar wine to drink a bottle, which only lowers the count and does not add a journal entry
