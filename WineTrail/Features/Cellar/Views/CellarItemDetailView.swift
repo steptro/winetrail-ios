@@ -16,7 +16,6 @@ struct CellarItemDetailView: View {
 
     @State private var showEdit = false
     @State private var showDeleteConfirmation = false
-    @State private var isWorking = false
     @State private var error: String?
 
     init(item: CellarItem, onChange: @escaping (CellarItemChange) -> Void) {
@@ -25,73 +24,32 @@ struct CellarItemDetailView: View {
     }
 
     var body: some View {
-        List {
-            Section {
-                header
-            }
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                WinePlaceholderView(color: item.wine.color)
 
-            Section {
-                row("Vintage", item.vintageText)
-                row("Bottles", "\(item.quantity)")
-                if let price = item.price {
-                    row("Price per Bottle", priceText(price))
-                }
-                if let storage = item.storageLocation, !storage.isEmpty {
-                    row("Storage", storage)
-                }
-            }
+                VStack(alignment: .leading, spacing: Theme.largeSpacing) {
+                    wineIdentity
 
-            if let window = item.drinkWindowText {
-                Section("Drink Window") {
-                    row("Years", window)
-                    HStack {
-                        Text("Status")
-                        Spacer()
-                        Text(item.drinkStatus.displayName)
-                            .fontWeight(.semibold)
-                            .foregroundStyle(item.drinkStatus.tint)
-                    }
-                }
-            }
+                    AskSommelierButton(
+                        wineName: item.wine.name,
+                        producer: item.wine.producer,
+                        region: item.wine.regionName
+                    )
 
-            if let notes = item.notes, !notes.isEmpty {
-                Section("Notes") {
-                    Text(notes)
+                    aboutSection
+                    cellarStats
+                    detailsSection
                 }
-            }
-
-            Section {
-                Button {
-                    Task { await drinkOne() }
-                } label: {
-                    Label("Drink a Bottle", systemImage: "wineglass")
-                        .font(Theme.bodyFont.weight(.semibold))
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 6)
-                }
-                .buttonStyle(.borderedProminent)
-                .tint(.wineAccent)
-                .disabled(isWorking)
-                .listRowInsets(EdgeInsets())
-                .listRowBackground(Color.clear)
-            } footer: {
-                Text("Lowers your bottle count. It does not add a journal entry.")
-            }
-
-            Section {
-                AskSommelierButton(
-                    wineName: item.wine.name,
-                    producer: item.wine.producer,
-                    region: item.wine.regionName
-                )
-                .listRowInsets(EdgeInsets())
-                .listRowBackground(Color.clear)
+                .padding(.horizontal, Theme.spacing)
+                .padding(.top, Theme.spacing)
+                .padding(.bottom, 40)
             }
         }
-        .navigationTitle(item.wine.name)
         .navigationBarTitleDisplayMode(.inline)
+        .toolbarBackground(.hidden, for: .navigationBar)
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
+            ToolbarItem(placement: .primaryAction) {
                 Menu {
                     Button {
                         showEdit = true
@@ -104,9 +62,8 @@ struct CellarItemDetailView: View {
                         Label("Remove from Cellar", systemImage: "trash")
                     }
                 } label: {
-                    Image(systemName: "ellipsis.circle")
+                    Label("Contextual", systemImage: "ellipsis")
                 }
-                .accessibilityLabel("More")
             }
         }
         .sheet(isPresented: $showEdit) {
@@ -125,12 +82,12 @@ struct CellarItemDetailView: View {
         .errorAlert($error)
     }
 
-    // MARK: - Pieces
+    // MARK: - Wine Identity
 
-    private var header: some View {
+    private var wineIdentity: some View {
         HStack(spacing: 12) {
             Image(systemName: "wineglass.fill")
-                .font(.largeTitle)
+                .font(.title)
                 .foregroundStyle(item.wine.color?.accentColor ?? .wineAccent)
 
             VStack(alignment: .leading, spacing: 4) {
@@ -143,24 +100,132 @@ struct CellarItemDetailView: View {
                     }
                     if let producer = item.wine.producer, !producer.isEmpty {
                         Text(producer)
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
                     }
                     if let region = item.wine.regionName, !region.isEmpty {
-                        Text("·").foregroundStyle(.tertiary)
+                        Text("·")
+                            .foregroundStyle(.tertiary)
                         Text(region)
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
                     }
                 }
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
             }
         }
     }
 
-    private func row(_ title: String, _ value: String) -> some View {
-        HStack {
+    // MARK: - About (grape varieties + description)
+
+    @ViewBuilder
+    private var aboutSection: some View {
+        let grapes = item.wine.grapeVarieties?.trimmingCharacters(in: .whitespacesAndNewlines)
+        let description = item.wine.description?.trimmingCharacters(in: .whitespacesAndNewlines)
+        let hasGrapes = !(grapes ?? "").isEmpty
+        let hasDescription = !(description ?? "").isEmpty
+
+        if hasGrapes || hasDescription {
+            VStack(alignment: .leading, spacing: Theme.smallSpacing) {
+                if hasGrapes, let grapes {
+                    Label {
+                        Text(grapes)
+                            .font(.subheadline)
+                            .foregroundStyle(.primary)
+                    } icon: {
+                        Image(systemName: "leaf.fill")
+                            .foregroundStyle(.wineAccent)
+                    }
+                }
+
+                if hasDescription, let description {
+                    Text(description)
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(Theme.spacing)
+            .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: Theme.cornerRadius))
+        }
+    }
+
+    // MARK: - Cellar Stats
+
+    private var cellarStats: some View {
+        HStack(spacing: Theme.spacing) {
+            statItem(title: item.quantity == 1 ? "Bottle" : "Bottles", value: "\(item.quantity)", icon: "wineglass")
+            statItem(title: "Vintage", value: item.vintageText, icon: "calendar")
+            if item.drinkStatus != .UNKNOWN {
+                statItem(title: "Drink Window", value: item.drinkStatus.displayName, icon: "checkmark.seal", tint: item.drinkStatus.tint)
+            }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func statItem(title: String, value: String, icon: String, tint: Color = .wineAccent) -> some View {
+        VStack(spacing: 4) {
+            Image(systemName: icon)
+                .font(.title3)
+                .foregroundStyle(tint)
+                .frame(height: 24)
+            Text(value)
+                .font(.subheadline.weight(.semibold))
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .frame(height: 20)
             Text(title)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .frame(height: 16)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .padding(Theme.smallSpacing)
+        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: Theme.smallCornerRadius))
+        .accessibilityElement(children: .combine)
+    }
+
+    // MARK: - Details
+
+    @ViewBuilder
+    private var detailsSection: some View {
+        let storage = item.storageLocation?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        let notes = item.notes?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        let window = item.drinkWindowText
+
+        if item.price != nil || window != nil || !storage.isEmpty || !notes.isEmpty {
+            VStack(alignment: .leading, spacing: Theme.smallSpacing) {
+                if let price = item.price {
+                    detailRow("Price per Bottle", priceText(price))
+                }
+                if let window {
+                    detailRow("Drink Window", window)
+                }
+                if !storage.isEmpty {
+                    detailRow("Storage", storage)
+                }
+                if !notes.isEmpty {
+                    Text(notes)
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(Theme.spacing)
+            .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: Theme.cornerRadius))
+        }
+    }
+
+    private func detailRow(_ title: String, _ value: String) -> some View {
+        HStack(alignment: .firstTextBaseline) {
+            Text(title)
+                .font(.subheadline)
             Spacer()
             Text(value)
+                .font(.subheadline)
                 .foregroundStyle(.secondary)
+                .multilineTextAlignment(.trailing)
         }
         .accessibilityElement(children: .combine)
     }
@@ -172,29 +237,7 @@ struct CellarItemDetailView: View {
 
     // MARK: - Actions
 
-    private func drinkOne() async {
-        isWorking = true
-        defer { isWorking = false }
-
-        do {
-            if let remaining = try await cellarService.drink(id: item.id, count: 1) {
-                item = remaining
-                onChange(.updated(remaining))
-            } else {
-                // The last bottle: the server removed the item.
-                onChange(.removed(id: item.id))
-                dismiss()
-            }
-        } catch {
-            Log.error("Failed to drink cellar bottle", error: error)
-            self.error = error.localizedDescription
-        }
-    }
-
     private func delete() async {
-        isWorking = true
-        defer { isWorking = false }
-
         do {
             try await cellarService.deleteItem(id: item.id)
             onChange(.removed(id: item.id))
