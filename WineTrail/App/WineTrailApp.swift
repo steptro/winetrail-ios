@@ -15,7 +15,6 @@ struct WineTrailApp: App {
     private let deviceService: DeviceService
     private let journalService: JournalService
     private let wineService: WineService
-    private let cellarService: CellarService
     private let photoService: PhotoService
     private let statsService: StatsService
     private let mapService: MapService
@@ -42,7 +41,6 @@ struct WineTrailApp: App {
         let device = DeviceService(apiClient: api)
         let journal = JournalService(apiClient: api)
         let wine = WineService(apiClient: api)
-        let cellar = CellarService(apiClient: api)
         let photo = PhotoService(apiClient: api)
         let stats = StatsService(apiClient: api)
         let map = MapService(apiClient: api)
@@ -62,7 +60,6 @@ struct WineTrailApp: App {
         self.deviceService = device
         self.journalService = journal
         self.wineService = wine
-        self.cellarService = cellar
         self.photoService = photo
         self.statsService = stats
         self.mapService = map
@@ -86,7 +83,6 @@ struct WineTrailApp: App {
                 .environment(deviceService)
                 .environment(journalService)
                 .environment(wineService)
-                .environment(cellarService)
                 .environment(photoService)
                 .environment(statsService)
                 .environment(mapService)
