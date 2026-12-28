@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Main tab-based navigation container with Journal, Wines, Discover, Social, and Settings tabs.
+/// Main tab-based navigation container with Social, Wines, Cellar, Sommelier, and Profile tabs.
 /// Each tab wraps its content in a NavigationStack for drill-down navigation.
 /// A floating "+" button overlays the tab bar to trigger New Wine from any tab.
 /// Stats moved to a toolbar entry inside the Wines tab.
@@ -45,6 +45,11 @@ struct MainTabView: View {
                 Tab("Wines", systemImage: "wineglass", value: 1) {
                     NavigationStack {
                         WinesListView()
+                    }
+                }
+                Tab("Cellar", systemImage: "square.stack.3d.up", value: 5) {
+                    NavigationStack {
+                        CellarView()
                     }
                 }
                 Tab("Sommelier", systemImage: "sparkles", value: 2) {
