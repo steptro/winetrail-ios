@@ -18,6 +18,10 @@ struct AskSommelierButton: View {
     var producer: String? = nil
     /// Optional region, folded into the seed prompt for extra context.
     var region: String? = nil
+    /// Replaces the default "Tell me more about <wine>" question, e.g. for a cellar-wide question.
+    var customPrompt: String? = nil
+    /// The button title.
+    var title: String = "Ask the Sommelier"
 
     @State private var showSommelier = false
     @State private var showPaywall = false
@@ -33,7 +37,7 @@ struct AskSommelierButton: View {
                 showPaywall = true
             }
         } label: {
-            Label("Ask the Sommelier", systemImage: "sparkles")
+            Label(title, systemImage: "sparkles")
                 .font(Theme.bodyFont.weight(.semibold))
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 6)
@@ -71,6 +75,8 @@ struct AskSommelierButton: View {
 
     /// The question the seeded chat opens with.
     private var seedPrompt: String {
+        if let customPrompt { return customPrompt }
+
         var descriptor = wineName
 
         let details = [producer, region]

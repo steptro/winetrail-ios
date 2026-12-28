@@ -14,6 +14,7 @@ typealias LocationPin = Components.Schemas.LocationPin
 typealias Photo = Components.Schemas.PhotoDto
 typealias CreateJournalEntryBody = Components.Schemas.CreateJournalEntryRequest
 typealias CreateJournalEntryBodyV2 = Components.Schemas.CreateJournalEntryRequestV2
+typealias CellarItem = Components.Schemas.CellarItemDto
 
 // MARK: - Backwards Compatibility
 
