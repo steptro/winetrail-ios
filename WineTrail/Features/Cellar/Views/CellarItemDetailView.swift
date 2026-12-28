@@ -15,6 +15,8 @@ struct CellarItemDetailView: View {
     @State private var item: CellarItem
     /// Photos from the user's own tastings of this wine, shown in the header.
     @State private var photos: [Photo] = []
+    /// The user's own tastings of this wine, for the rating stats.
+    @State private var tastings: [Tasting] = []
     let onChange: (CellarItemChange) -> Void
 
     @State private var showEdit = false
@@ -42,6 +44,7 @@ struct CellarItemDetailView: View {
 
                     aboutSection
                     cellarStats
+                    ratingStats
                     detailsSection
                 }
                 .padding(.horizontal, Theme.spacing)
@@ -198,6 +201,21 @@ struct CellarItemDetailView: View {
         .fixedSize(horizontal: false, vertical: true)
     }
 
+    /// How often the user tasted this wine and their average rating. Hidden until they have
+    /// logged at least one tasting of it.
+    @ViewBuilder
+    private var ratingStats: some View {
+        if !tastings.isEmpty {
+            let average = tastings.map { Double($0.rating) }.reduce(0, +) / Double(tastings.count)
+
+            HStack(spacing: Theme.spacing) {
+                statItem(title: "Times Tasted", value: "\(tastings.count)", icon: "wineglass")
+                statItem(title: "Avg Rating", value: String(format: "%.1f", average), icon: "star.fill")
+            }
+            .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
     private func statItem(title: String, value: String, icon: String, tint: Color = .wineAccent) -> some View {
         VStack(spacing: 4) {
             Image(systemName: icon)
@@ -272,14 +290,15 @@ struct CellarItemDetailView: View {
 
     // MARK: - Actions
 
-    /// Photos are decoration: a failure leaves the placeholder in place.
+    /// Photos and ratings are extras: a failure leaves the placeholder and hides the ratings.
     private func loadPhotos() async {
         do {
             let result = try await journalService.getTastingsForWine(wineId: item.wine.id, page: 0, size: 50)
+            tastings = result.content
             photos = result.content.flatMap(\.photos)
         } catch {
             if !error.isCancellation {
-                Log.error("Failed to load wine photos for cellar item", error: error)
+                Log.error("Failed to load tastings for cellar item", error: error)
             }
         }
     }
