@@ -95,7 +95,7 @@ struct CellarItemFormFields: View {
     var body: some View {
         Section("Bottles") {
             if vintageEditable {
-                TextField("Vintage (empty for NV)", text: $state.vintage)
+                TextField("Vintage (optional)", text: $state.vintage)
                     .keyboardType(.numberPad)
             }
             Stepper(value: $state.quantity, in: 1...1000) {

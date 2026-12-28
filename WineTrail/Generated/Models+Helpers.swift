@@ -38,11 +38,6 @@ extension Components.Schemas.CellarItemDto {
         case (nil, nil): return nil
         }
     }
-
-    /// "2019" or "NV" for a non-vintage wine.
-    var vintageText: String {
-        vintage.map { String($0) } ?? "NV"
-    }
 }
 
 extension Components.Schemas.CellarItemDto.drinkStatusPayload {
