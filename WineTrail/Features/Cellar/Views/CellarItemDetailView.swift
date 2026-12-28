@@ -188,7 +188,9 @@ struct CellarItemDetailView: View {
     private var cellarStats: some View {
         HStack(spacing: Theme.spacing) {
             statItem(title: item.quantity == 1 ? "Bottle" : "Bottles", value: "\(item.quantity)", icon: "wineglass")
-            statItem(title: "Vintage", value: item.vintageText, icon: "calendar")
+            if let vintage = item.vintage {
+                statItem(title: "Vintage", value: String(vintage), icon: "calendar")
+            }
             if item.drinkStatus != .UNKNOWN {
                 statItem(title: "Drink Window", value: item.drinkStatus.displayName, icon: "checkmark.seal", tint: item.drinkStatus.tint)
             }
