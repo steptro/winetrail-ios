@@ -9,9 +9,12 @@ enum CellarItemChange {
 /// Detail of one cellar item with actions to drink a bottle, edit and remove it.
 struct CellarItemDetailView: View {
     @Environment(CellarService.self) private var cellarService
+    @Environment(JournalService.self) private var journalService
     @Environment(\.dismiss) private var dismiss
 
     @State private var item: CellarItem
+    /// Photos from the user's own tastings of this wine, shown in the header.
+    @State private var photos: [Photo] = []
     let onChange: (CellarItemChange) -> Void
 
     @State private var showEdit = false
@@ -26,7 +29,7 @@ struct CellarItemDetailView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                WinePlaceholderView(color: item.wine.color)
+                header
 
                 VStack(alignment: .leading, spacing: Theme.largeSpacing) {
                     wineIdentity
@@ -80,6 +83,36 @@ struct CellarItemDetailView: View {
             Text("This wine will be removed from your cellar. It will not be added to your journal.")
         }
         .errorAlert($error)
+        .task { await loadPhotos() }
+    }
+
+    // MARK: - Photo Header
+
+    /// The photos from the user's tastings of this wine, or the colored placeholder when
+    /// there are none. Same header as the wine detail page.
+    @ViewBuilder
+    private var header: some View {
+        if !photos.isEmpty {
+            TabView {
+                ForEach(photos, id: \.id) { photo in
+                    ZoomableScrollView {
+                        CachedAsyncImage(url: URL(string: photo.url)) { image in
+                            image
+                                .resizable()
+                                .aspectRatio(contentMode: .fill)
+                        } placeholder: {
+                            Rectangle()
+                                .fill(.quaternary)
+                        }
+                    }
+                    .frame(maxWidth: .infinity)
+                }
+            }
+            .tabViewStyle(.page(indexDisplayMode: photos.count > 1 ? .automatic : .never))
+            .frame(height: 480)
+        } else {
+            WinePlaceholderView(color: item.wine.color)
+        }
     }
 
     // MARK: - Wine Identity
@@ -236,6 +269,18 @@ struct CellarItemDetailView: View {
     }
 
     // MARK: - Actions
+
+    /// Photos are decoration: a failure leaves the placeholder in place.
+    private func loadPhotos() async {
+        do {
+            let result = try await journalService.getTastingsForWine(wineId: item.wine.id, page: 0, size: 50)
+            photos = result.content.flatMap(\.photos)
+        } catch {
+            if !error.isCancellation {
+                Log.error("Failed to load wine photos for cellar item", error: error)
+            }
+        }
+    }
 
     private func delete() async {
         do {
