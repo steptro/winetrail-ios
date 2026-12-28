@@ -68,7 +68,7 @@ struct CellarView: View {
                 Task { await viewModel?.delete(item) }
             }
         } message: { item in
-            Text("\(item.wine.name) \(item.vintageText) will be removed from your cellar. It will not be added to your journal.")
+            Text("\(item.wine.name) will be removed from your cellar. It will not be added to your journal.")
         }
     }
 
@@ -222,7 +222,7 @@ struct CellarItemRow: View {
                 .foregroundStyle(item.wine.color?.accentColor ?? .wineAccent)
 
             VStack(alignment: .leading, spacing: 2) {
-                Text("\(item.wine.name) \(item.vintageText)")
+                Text(item.wine.name)
                     .font(.body.weight(.medium))
                     .lineLimit(1)
 
@@ -233,6 +233,11 @@ struct CellarItemRow: View {
                     if let producer = item.wine.producer, !producer.isEmpty {
                         Text(producer)
                             .lineLimit(1)
+                    }
+                    if let vintage = item.vintage {
+                        Text("·")
+                            .foregroundStyle(.tertiary)
+                        Text(String(vintage))
                     }
                 }
                 .font(.caption)
@@ -258,7 +263,8 @@ struct CellarItemRow: View {
     }
 
     private var accessibilityDescription: String {
-        var parts = ["\(item.wine.name) \(item.vintageText)"]
+        var parts = [item.wine.name]
+        if let vintage = item.vintage { parts.append(String(vintage)) }
         parts.append("\(item.quantity) \(item.quantity == 1 ? "bottle" : "bottles")")
         if item.drinkStatus != .UNKNOWN { parts.append(item.drinkStatus.displayName) }
         return parts.joined(separator: ", ")
