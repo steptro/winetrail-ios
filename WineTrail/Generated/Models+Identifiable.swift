@@ -13,6 +13,8 @@ extension Components.Schemas.UserWineStats: Identifiable {
 
 extension Components.Schemas.JoinRequestDto: Identifiable {}
 
+extension Components.Schemas.CellarItemDto: Identifiable {}
+
 extension Components.Schemas.PhotoDto: Identifiable {}
 
 extension Components.Schemas.LocationPin: Identifiable {
