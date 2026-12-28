@@ -9,7 +9,6 @@ struct WineSearchDetailView: View {
     var showsNavigationTitle = true
 
     @State private var showLogTasting = false
-    @State private var showAddToCellar = false
 
     var body: some View {
         ScrollView {
@@ -18,7 +17,6 @@ struct WineSearchDetailView: View {
                 aboutSection
                 AskSommelierButton(wineName: wine.name, producer: wine.producer, region: wine.region)
                 logButton
-                cellarButton
             }
             .padding(Theme.spacing)
         }
@@ -26,19 +24,6 @@ struct WineSearchDetailView: View {
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $showLogTasting) {
             LogTastingView(preselectedWine: wine)
-        }
-        .sheet(isPresented: $showAddToCellar) {
-            NavigationStack {
-                AddToCellarView(wine: wine) {
-                    showAddToCellar = false
-                }
-                .toolbar {
-                    ToolbarItem(placement: .cancellationAction) {
-                        Button { showAddToCellar = false } label: { Image(systemName: "xmark") }
-                            .accessibilityLabel("Cancel")
-                    }
-                }
-            }
         }
     }
 
@@ -126,20 +111,6 @@ struct WineSearchDetailView: View {
                 .padding(.vertical, 6)
         }
         .buttonStyle(.borderedProminent)
-        .tint(.wineAccent)
-    }
-
-    @ViewBuilder
-    private var cellarButton: some View {
-        Button {
-            showAddToCellar = true
-        } label: {
-            Label("Add to Cellar", systemImage: "square.stack.3d.up")
-                .font(Theme.bodyFont.weight(.semibold))
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 6)
-        }
-        .buttonStyle(.bordered)
         .tint(.wineAccent)
     }
 }

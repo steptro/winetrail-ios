@@ -76,7 +76,7 @@ struct WineSearchView: View {
 }
 
 /// Compact row for a wine search result.
-struct WineSearchRow: View {
+private struct WineSearchRow: View {
     let wine: WineSearch
 
     var body: some View {

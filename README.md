@@ -27,8 +27,6 @@ A personal wine diary iOS app built with SwiftUI. Log your tastings, share with 
 - **Wine Detail** — Rating trend chart, price history, tasting history
 - **Stats Dashboard** — Color split, top regions/countries, average rating, weekly activity chart, price stats
 
-- **Cellar** — Track the bottles you own (vintage, quantity, price, drink window, storage, notes), search and filter them, and drink a bottle without touching the journal. The AI Sommelier reads the cellar to suggest what to open
-
 ### Other
 - **WineTrail Pro** — Subscription (via RevenueCat) that unlocks the AI Sommelier, with an in-app paywall
 - **Push Notifications** — Real-time notifications for likes, comments, friend requests with deep link routing
@@ -60,7 +58,6 @@ WineTrail/
 ├── Extensions/             # Error+Cancellation helper
 ├── Features/
 │   ├── Auth/               # Authentication views and view model
-│   ├── Cellar/             # Cellar list, add/edit forms, item detail
 │   ├── Discover/           # AI Sommelier chat, chat model, conversations list
 │   ├── LogTasting/         # Log new tasting flow (search, form, photo picker, camera)
 │   ├── Map/                # Map visualization
