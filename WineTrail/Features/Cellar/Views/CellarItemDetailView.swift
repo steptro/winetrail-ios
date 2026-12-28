@@ -321,7 +321,7 @@ struct EditCellarItemView: View {
         NavigationStack {
             Form {
                 Section {
-                    Text("\(item.wine.name) \(item.vintageText)")
+                    Text(item.vintage.map { "\(item.wine.name) \($0)" } ?? item.wine.name)
                         .font(.body.weight(.medium))
                 }
 
