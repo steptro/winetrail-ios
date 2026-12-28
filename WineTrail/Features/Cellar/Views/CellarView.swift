@@ -105,16 +105,6 @@ struct CellarView: View {
                 }
 
                 Section {
-                    AskSommelierButton(
-                        wineName: "My Cellar",
-                        customPrompt: "What should I open tonight from my cellar?",
-                        title: "What Should I Open?"
-                    )
-                    .listRowInsets(EdgeInsets())
-                    .listRowBackground(Color.clear)
-                }
-
-                Section {
                     ForEach(viewModel.items) { item in
                         NavigationLink(value: item) {
                             CellarItemRow(item: item)
